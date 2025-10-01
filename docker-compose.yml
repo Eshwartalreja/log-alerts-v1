@@ -1,0 +1,31 @@
+version: "3.9"
+
+services:
+  log-alerts:
+    build: .
+    image: log-alerts:v1
+    container_name: log-alerts
+    restart: unless-stopped
+
+    # Load all variables from .env (no need for an environment: block)
+    env_file: .env
+
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - log_alerts_state:/state
+      - /etc/localtime:/etc/localtime:ro
+
+    healthcheck:
+      test: ["CMD", "sh", "-c", "date >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  log_alerts_state: {}
